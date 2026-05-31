@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Biển Khơi Thức Tỉnh: 99 Đêm Sinh Tồn - Raft Survival</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            user-select: none;
+            touch-action: none;
+        }
+        .font-header {
+            font-family: 'Fredoka One', cursive;
+        }
+        /* Tối ưu hóa thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.15);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.4);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white overflow-hidden w-screen h-screen flex flex-col items-center justify-center select-none">
+
+    <!-- GIAO DIỆN CHỜ PHONG CÁCH TLAUNCHER / MINECRAFT -->
+    <div id="lobby-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-sky-600 via-blue-900 to-slate-950 p-4 overflow-y-auto">
+        <div class="max-w-xl w-full bg-slate-900/95 backdrop-blur-lg rounded-3xl p-6 border-4 border-amber-500 shadow-2xl space-y-4 animate-fade-in">
+            <div class="text-center">
+                <h1 class="text-3xl md:text-5xl font-header text-amber-400 drop-shadow-[0_4px_0_rgba(0,0,0,0.6)] mb-1 animate-bounce">RAFT TLAUNCHER</h1>
+                <p class="text-sky-300 text-xs uppercase tracking-wider font-semibold">Biển Khơi Thức Tỉnh: 99 Đêm Sinh Tồn</p>
+            </div>
+
+            <!-- Panel Đăng ký / Đăng nhập tài khoản -->
+            <div id="auth-panel" class="space-y-4">
+                <div class="flex justify-center border-b border-white/10 pb-2 mb-4">
+                    <button id="tab-login" class="flex-1 py-2 font-bold text-amber-400 border-b-2 border-amber-400 focus:outline-none transition-all">ĐĂNG NHẬP</button>
+                    <button id="tab-register" class="flex-1 py-2 font-bold text-slate-400 border-b-2 border-transparent focus:outline-none transition-all">ĐĂNG KÝ MỚI</button>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-300 mb-1">Tên tài khoản</label>
+                        <input type="text" id="auth-username" placeholder="Nhập tên tài khoản của bạn..." class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border-2 border-slate-700 text-white font-bold focus:outline-none focus:border-amber-400 transition-all placeholder-slate-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-300 mb-1">Mật khẩu bảo mật</label>
+                        <input type="password" id="auth-password" placeholder="Nhập mật khẩu..." class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border-2 border-slate-700 text-white font-bold focus:outline-none focus:border-amber-400 transition-all placeholder-slate-500">
+                    </div>
+                </div>
+
+                <button id="btn-auth-submit" class="w-full py-3.5 mt-2 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-header text-lg rounded-xl shadow-lg border-b-4 border-amber-800 hover:from-amber-400 active:scale-95 transition-all">
+                    ĐĂNG NHẬP NGAY
+                </button>
+            </div>
+
+            <!-- Panel Phòng chờ sau khi đăng nhập thành công -->
+            <div id="lobby-panel" class="hidden space-y-4">
+                <div class="flex justify-between items-center bg-slate-850 p-3 rounded-2xl border border-white/5">
+                    <div class="flex items-center gap-2">
+                        <div id="user-avatar" class="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center font-header text-slate-900 text-lg">U</div>
+                        <div>
+                            <div id="user-display-name" class="font-header text-amber-300 text-sm">Người Chơi</div>
+                            <div class="text-[10px] text-emerald-400 font-bold"><i class="fa-solid fa-circle text-[8px] animate-ping mr-1"></i> Đã Xác Thực</div>
+                        </div>
+                    </div>
+                    <button id="btn-logout" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>
+                </div>
+
+                <!-- Lựa chọn màu sắc -->
+                <div class="bg-slate-850 p-2 rounded-xl border border-white/5">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1.5 text-center">🎨 CHỌN MÀU SẮC NHÂN VẬT ĐẠI DIỆN</label>
+                    <div class="flex justify-around gap-2" id="color-picker"></div>
+                </div>
+
+                <!-- Danh sách máy chủ (Multiplayer) -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center px-1">
+                        <h3 class="font-header text-amber-300 text-xs tracking-wider"><i class="fa-solid fa-network-wired"></i> DANH SÁCH SERVER TRỰC TUYẾN</h3>
+                        <span id="txt-server-count" class="text-[10px] text-slate-400">0 đang chạy</span>
+                    </div>
+
+                    <div id="server-list" class="bg-slate-950/80 border-2 border-slate-800 rounded-2xl max-h-[160px] overflow-y-auto p-2 space-y-1.5">
+                        <div class="text-xs text-slate-500 py-6 text-center">Đang kết nối danh sách máy chủ...</div>
+                    </div>
+                </div>
+
+                <!-- Nút thao tác của sảnh -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button id="btn-open-create-server" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-header text-xs rounded-xl border-b-4 border-emerald-800 active:scale-95 transition-all">
+                        <i class="fa-solid fa-folder-plus mr-1"></i> TẠO SERVER MỚI
+                    </button>
+                    <button id="btn-play-offline" class="py-2.5 bg-slate-700 hover:bg-slate-650 text-white font-header text-xs rounded-xl border-b-4 border-slate-900 active:scale-95 transition-all">
+                        <i class="fa-solid fa-gamepad mr-1"></i> CHƠI ĐƠN (OFFLINE)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kết nối -->
+            <div class="mt-2 text-[10px] text-sky-400/80 flex items-center justify-center gap-1.5" id="connection-status">
+                <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-ping"></span>
+                Đang nỗ lực đồng bộ cơ sở dữ liệu...
+            </div>
+        </div>
+    </div>
+
+    <!-- CÁC MODAL HỆ THỐNG PHÒNG -->
+    <div id="create-server-modal" class="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="max-w-sm w-full bg-slate-900 border-4 border-emerald-500 rounded-3xl p-6 shadow-2xl space-y-4">
+            <h3 class="font-header text-lg text-emerald-300 flex items-center gap-2 border-b border-white/10 pb-2">
+                <i class="fa-solid fa-plus-circle"></i> KHỞI TẠO MÁY CHỦ
+            </h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Tên Server (Viết liền không dấu)</label>
+                    <input type="text" id="new-server-name" placeholder="Ví dụ: SinhTonCucHan" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 text-white text-sm font-bold rounded-lg focus:outline-none focus:border-emerald-400 placeholder-slate-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Mật khẩu (Để trống nếu công khai)</label>
+                    <input type="password" id="new-server-password" placeholder="Nhập mật khẩu phòng..." class="w-full px-3 py-2 bg-slate-800 border border-slate-700 text-white text-sm font-bold rounded-lg focus:outline-none focus:border-emerald-400 placeholder-slate-500">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button id="btn-cancel-create" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition">HỦY BỎ</button>
+                <button id="btn-submit-create" class="flex-1 py-2 bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-header rounded-xl transition">MỞ SERVER</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NHẬP MẬT KHẨU ĐỂ VÀO SERVER -->
+    <div id="password-server-modal" class="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="max-w-sm w-full bg-slate-900 border-4 border-amber-400 rounded-3xl p-6 shadow-2xl space-y-4">
+            <h3 class="font-header text-lg text-amber-300 flex items-center gap-2 border-b border-white/10 pb-2">
+                <i class="fa-solid fa-lock text-sm"></i> YÊU CẦU MẬT KHẨU
+            </h3>
+            <p class="text-xs text-slate-300">Nhập mật khẩu chính xác để tham gia thế giới:</p>
+            <input type="password" id="join-server-password" placeholder="Nhập mật khẩu..." class="w-full px-3 py-2 bg-slate-800 border border-slate-700 text-white text-sm font-bold rounded-lg focus:outline-none focus:border-amber-400 placeholder-slate-500">
+            <div class="flex gap-2 pt-1">
+                <button id="btn-cancel-join" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition">HỦY BỎ</button>
+                <button id="btn-submit-join" class="flex-1 py-2 bg-amber-400 text-slate-950 text-xs font-header rounded-xl transition">KẾT NỐI NGAY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM ALERT MODAL -->
+    <div id="custom-alert-modal" class="absolute inset-0 z-[100] bg-black/65 hidden flex items-center justify-center p-4">
+        <div class="max-w-xs w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 shadow-2xl text-center space-y-3">
+            <div id="custom-alert-icon" class="text-3xl text-amber-400"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <p id="custom-alert-message" class="text-sm text-slate-200">Lỗi không xác định!</p>
+            <button id="btn-custom-alert-close" class="px-5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold rounded-xl transition">ĐỒNG Ý</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH CHƠI GAME CHÍNH -->
+    <div id="game-container" class="relative hidden w-full h-full overflow-hidden">
+        <canvas id="game-canvas" class="w-full h-full block bg-sky-900"></canvas>
+
+        <!-- THANH CHỈ SỐ NHÂN VẬT (GÓC TRÁI TRÊN) -->
+        <div class="absolute top-4 left-4 z-40 bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border-2 border-white/15 flex flex-col gap-2 w-64 shadow-xl">
+            <div class="flex justify-between items-center mb-1">
+                <span id="ui-username" class="font-header text-amber-300 text-base">Đang tải...</span>
+                <span id="ui-mode-badge" class="px-2 py-0.5 bg-sky-500/30 text-sky-300 rounded-full text-[10px] font-bold uppercase border border-sky-400/20">Chơi Đơn</span>
+            </div>
+
+            <!-- Sinh mệnh -->
+            <div>
+                <div class="flex justify-between text-[10px] font-bold mb-0.5 text-red-300">
+                    <span>❤️ SINH MỆNH</span><span id="txt-hp">100/100</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+                    <div id="bar-hp" class="bg-red-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- Độ đói -->
+            <div>
+                <div class="flex justify-between text-[10px] font-bold mb-0.5 text-amber-400">
+                    <span>🍖 ĐỘ ĐÓI</span><span id="txt-hunger">10/10</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+                    <div id="bar-hunger" class="bg-amber-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- Độ khát -->
+            <div>
+                <div class="flex justify-between text-[10px] font-bold mb-0.5 text-sky-400">
+                    <span>💧 ĐỘ KHÁT</span><span id="txt-thirst">10/10</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+                    <div id="bar-thirst" class="bg-sky-400 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- Trạng thái ngày đêm -->
+            <div class="flex justify-between items-center text-[10px] pt-1.5 border-t border-white/10 text-slate-300">
+                <span id="txt-daytime" class="text-yellow-300 font-bold">🌞 Ban Ngày - Đêm 1</span>
+                <span id="txt-raft-state" class="text-emerald-400 font-semibold">Đang ở trên Bè</span>
+            </div>
+        </div>
+
+        <!-- CÁC NÚT ĐIỀU KHIỂN HỆ THỐNG (GÓC PHẢI TRÊN) -->
+        <div class="absolute top-4 right-4 z-45 flex flex-col items-end gap-2">
+            <button id="btn-toggle-craft" class="px-5 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-header rounded-xl shadow-lg border-b-4 border-amber-800 flex items-center gap-2 transform active:scale-95 transition-all text-xs">
+                <i class="fa-solid fa-hammer"></i> CHẾ TẠO / XÂY DỰNG
+            </button>
+            <button id="btn-sleep" class="px-5 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-header rounded-xl shadow-lg border-b-4 border-indigo-800 flex items-center gap-2 transform active:scale-95 transition-all text-xs hidden animate-pulse">
+                <i class="fa-solid fa-bed"></i> NGỦ QUA ĐÊM
+            </button>
+            <button id="btn-save-exit" class="px-4 py-2 bg-red-750 hover:bg-red-650 text-white font-bold rounded-xl shadow-md flex items-center gap-1.5 transform active:scale-95 transition-all text-xs border-b-4 border-red-900">
+                <i class="fa-solid fa-floppy-disk"></i> LƯU & THOÁT GAME
+            </button>
+            <div class="text-[9px] text-slate-400 bg-slate-900/60 px-2 py-0.5 rounded border border-white/5">Phím tắt mở xưởng: <kbd class="px-1 py-0.5 bg-slate-850 rounded text-amber-400 font-bold">C</kbd></div>
+        </div>
+
+        <!-- BẢNG CHẾ TẠO THOÁNG ĐÃNG CHUYÊN NGHIỆP (CRAFTING MODAL) -->
+        <div id="crafting-modal" class="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden p-4 animate-fade-in">
+            <div class="max-w-md w-full bg-slate-900/95 border-4 border-amber-400/80 rounded-3xl p-6 shadow-2xl flex flex-col max-h-[85vh]">
+                <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+                    <h3 class="font-header text-xl text-amber-300 flex items-center gap-2"><span>🛠️ XƯỞNG CHẾ TẠO</span></h3>
+                    <button id="btn-close-craft" class="w-9 h-9 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-white rounded-full font-bold transition text-lg">✕</button>
+                </div>
+                <div class="flex items-center justify-between bg-slate-800/85 p-3 rounded-xl mb-4 text-sm border border-sky-500/20">
+                    <span class="text-slate-300 font-bold">Kho tài nguyên hiện có:</span>
+                    <span class="text-amber-300 font-bold font-header text-base" id="modal-wood-count">🪵 Gỗ: 0</span>
+                </div>
+                <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="crafting-list"></div>
+                <div class="text-center text-[11px] text-slate-400 mt-4 italic">Nhấp vào vật phẩm để bắt đầu chế tạo!</div>
+            </div>
+        </div>
+
+        <!-- BẢNG ĐIỀU KHIỂN HÀNH TRANG (HOTBAR - DƯỚI CÙNG) -->
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md p-3 rounded-3xl border-2 border-amber-400/50 flex flex-col gap-1 shadow-2xl max-w-[95vw]">
+            <div class="flex items-center justify-between px-2 text-[10px] text-slate-300 border-b border-white/10 pb-1">
+                <span>🎒 TRANG BỊ CÁ NHÂN (Xếp chồng tối đa 32)</span>
+                <span id="backpack-status" class="text-amber-400 font-bold">Thường (6 Ô)</span>
+            </div>
+            <div class="flex gap-2 justify-center items-center" id="hotbar"></div>
+        </div>
+
+        <!-- BẢNG TRÒ CHUYỆN & THÔNG BÁO (GÓC DƯỚI TRÁI) -->
+        <div class="absolute bottom-4 left-4 z-40 w-72 max-h-[25vh] bg-slate-900/80 backdrop-blur-md rounded-2xl p-3 border border-white/10 flex flex-col shadow-lg hidden md:flex">
+            <div class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1" id="chat-messages">
+                <div class="text-sky-300 italic">Hệ thống: Chào mừng bạn đến với 99 Đêm Sinh Tồn!</div>
+            </div>
+            <div class="mt-2 flex gap-1">
+                <input type="text" id="chat-input" placeholder="Trò chuyện..." class="flex-1 bg-slate-800 border border-white/10 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-sky-400 text-white">
+                <button id="btn-send-chat" class="px-2.5 py-1 bg-sky-500 rounded-lg text-xs font-bold hover:bg-sky-400">Gửi</button>
+            </div>
+        </div>
+
+        <!-- BẢNG HOẠT ĐỘNG THỜI GIAN THỰC -->
+        <div id="action-prompt" class="absolute top-[30%] left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 text-amber-300 font-bold px-4 py-2.5 rounded-full border border-amber-400 text-xs shadow-lg animate-pulse hidden">
+            Nhấn [E] hoặc Chạm để tương tác
+        </div>
+
+        <!-- ĐIỀU KHIỂN TRÊN DI ĐỘNG -->
+        <div id="mobile-controls" class="absolute inset-0 pointer-events-none z-30 hidden">
+            <div id="joystick-zone" class="absolute bottom-8 left-8 w-32 h-32 bg-white/5 border border-white/10 rounded-full pointer-events-auto flex items-center justify-center touch-none">
+                <div id="joystick-knob" class="w-12 h-12 bg-white/40 backdrop-blur-sm rounded-full transition-all"></div>
+            </div>
+            <div class="absolute bottom-8 right-8 flex flex-col gap-4 pointer-events-auto">
+                <button id="btn-mobile-leave" class="w-14 h-14 bg-emerald-600/80 active:bg-emerald-700/90 border border-emerald-500 rounded-full flex flex-col items-center justify-center shadow-lg font-bold text-[10px]">
+                    🚣 <span>CHÈO BÈ</span>
+                </button>
+                <button id="btn-mobile-action" class="w-20 h-20 bg-amber-500/80 active:bg-amber-600/90 border-2 border-amber-400 rounded-full flex flex-col items-center justify-center shadow-lg font-header text-xs text-slate-900">
+                    🗡️ <span>HÀNH ĐỘNG</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH CHẾT -->
+    <div id="gameover-screen" class="absolute inset-0 z-[60] flex flex-col items-center justify-center bg-black/95 p-4 hidden">
+        <div class="max-w-md w-full bg-slate-900 rounded-3xl p-8 border-4 border-red-600 text-center shadow-2xl">
+            <h2 class="text-4xl font-header text-red-500 mb-2 animate-pulse">BẠN ĐÃ CHẾT</h2>
+            <p id="death-reason" class="text-slate-400 text-sm mb-6">Bạn đã gục ngã trước những thử thách đại dương.</p>
+            <div class="bg-slate-800 p-4 rounded-2xl border border-red-500/20 mb-6 text-left space-y-2">
+                <div class="flex justify-between text-sm"><span class="text-slate-400">Thời gian sống sót:</span><span id="stat-survival-time" class="font-bold text-white">0 ngày</span></div>
+                <div class="flex justify-between text-sm"><span class="text-slate-400">Lợn rừng đã săn:</span><span id="stat-boars-killed" class="font-bold text-white">0 con</span></div>
+                <div class="flex justify-between text-sm"><span class="text-slate-400">Rương báu đã mở:</span><span id="stat-chests-opened" class="font-bold text-white">0 rương</span></div>
+            </div>
+            <button id="btn-respawn" class="w-full py-4 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white font-header text-lg rounded-2xl shadow-lg border-b-4 border-red-800 active:scale-95 transition-all">
+                HỒI SINH TRÊN BÈ MỚI
+            </button>
+        </div>
+    </div>
+
+    <!-- SCRIPT CHÍNH VÀ ĐỒNG BỘ FIRESTORE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, query, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // CÁC BIẾN TOÀN CỤC HOÀN CHỈNH (MANDATORY FIXES)
+        // ==========================================
+        const tileSize = 40; // Đã định nghĩa biến tileSize toàn cục để sửa lỗi ReferenceError
+        let particles = [];  // Mảng lưu hiệu ứng hạt phát sáng / nổ
+
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Hàm tạo vụ nổ hạt sáng tại tọa độ bất kỳ (Sửa hoàn toàn lỗi ReferenceError)
+        function createExplosion(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1 + Math.random() * 4;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: color,
+                    size: 2 + Math.random() * 4,
+                    life: 20 + Math.random() * 20
+                });
+            }
+        }
+
+        function updateAndDrawParticles(offsetX, offsetY) {
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.95; 
+                p.vy *= 0.95;
+                p.life--;
+
+                const px = p.x - offsetX + canvas.width / 2;
+                const py = p.y - offsetY + canvas.height / 2;
+
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (p.life <= 0) particles.splice(idx, 1);
+            });
+        }
+
+        // ==========================================
+        // KHỞI TẠO ÂM THANH GIẢ LẬP
+        // ==========================================
+        class SoundEffects {
+            constructor() { this.ctx = null; }
+            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+            playSfx(type) {
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    if (type === 'hit') {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(10, this.ctx.currentTime + 0.15);
+                        gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                        osc.start(); osc.stop(this.ctx.currentTime + 0.15);
+                    } else if (type === 'eat') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+                        osc.frequency.setValueAtTime(450, this.ctx.currentTime + 0.1);
+                        gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+                        osc.start(); osc.stop(this.ctx.currentTime + 0.2);
+                    } else if (type === 'craft') {
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+                        osc.frequency.setValueAtTime(800, this.ctx.currentTime + 0.16);
+                        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+                        osc.start(); osc.stop(this.ctx.currentTime + 0.25);
+                    } else if (type === 'shoot') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(800, this.ctx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.1);
+                        gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+                        osc.start(); osc.stop(this.ctx.currentTime + 0.12);
+                    } else if (type === 'damage') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(100, this.ctx.currentTime);
+                        osc.frequency.setValueAtTime(60, this.ctx.currentTime + 0.15);
+                        gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+                        osc.start(); osc.stop(this.ctx.currentTime + 0.25);
+                    }
+                } catch (e) {}
+            }
+        }
+        const sfx = new SoundEffects();
+
+        // ==========================================
+        // CẤU HÌNH & KHỞI TẠO FIREBASE
+        // ==========================================
+        let db = null;
+        let auth = null;
+        let appId = "raft-survival-v1";
+        let isMultiplayer = false;
+        let selfUser = null;
+        let onlinePlayers = {};
+        
+        let currentAuthTab = "login"; 
+        let currentAccount = null; 
+        let allServers = {}; 
+        let activeServerId = null; 
+
+        function triggerCustomAlert(message, type = "warning") {
+            document.getElementById('custom-alert-message').innerText = message;
+            const iconEl = document.getElementById('custom-alert-icon');
+            iconEl.innerHTML = type === "success" ? '<i class="fa-solid fa-circle-check text-green-400"></i>' : '<i class="fa-solid fa-triangle-exclamation text-amber-400"></i>';
+            document.getElementById('custom-alert-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('btn-custom-alert-close').onclick = () => {
+            document.getElementById('custom-alert-modal').classList.add('hidden');
+        };
+
+        const tryInitFirebase = async () => {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    if (typeof __app_id !== 'undefined' && __app_id) appId = __app_id;
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            selfUser = user;
+                            isMultiplayer = true;
+                            document.getElementById('connection-status').innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500"></span> Đồng bộ TLauncher thời gian thực ổn định`;
+                            checkAutoLogin();
+                            listenToLobbies();
+                        }
+                    });
+                } else {
+                    useOfflineMode();
+                }
+            } catch (err) {
+                useOfflineMode();
+            }
+        };
+
+        function useOfflineMode() {
+            isMultiplayer = false;
+            document.getElementById('connection-status').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-gray-500"></span> Chế độ chơi đơn ngoại tuyến (offline)`;
+            document.getElementById('auth-panel').classList.add('hidden');
+            document.getElementById('lobby-panel').classList.remove('hidden');
+            document.getElementById('user-display-name').innerText = "Người Chơi Offline";
+            document.getElementById('btn-open-create-server').disabled = true;
+            document.getElementById('btn-open-create-server').style.opacity = '0.5';
+            document.getElementById('btn-logout').classList.add('hidden');
+            document.getElementById('server-list').innerHTML = `<div class="text-xs text-amber-300 py-4"><i class="fa-solid fa-cloud-slash"></i> Đang offline. Chỉ có thể chơi đơn!</div>`;
+        }
+
+        // ==========================================
+        // TLAUNCHER / ACCOUNTS / LOBBIES
+        // ==========================================
+        function checkAutoLogin() {
+            const savedUser = localStorage.getItem('raft_saved_username');
+            const savedPass = localStorage.getItem('raft_saved_password');
+            if (savedUser && savedPass) handleLogin(savedUser, savedPass, true);
+        }
+
+        document.getElementById('tab-login').onclick = () => {
+            currentAuthTab = "login";
+            document.getElementById('tab-login').className = "flex-1 py-2 font-bold text-amber-400 border-b-2 border-amber-400 focus:outline-none";
+            document.getElementById('tab-register').className = "flex-1 py-2 font-bold text-slate-400 border-b-2 border-transparent focus:outline-none";
+            document.getElementById('btn-auth-submit').innerText = "XÁC NHẬN ĐĂNG NHẬP";
+        };
+
+        document.getElementById('tab-register').onclick = () => {
+            currentAuthTab = "register";
+            document.getElementById('tab-register').className = "flex-1 py-2 font-bold text-amber-400 border-b-2 border-amber-400 focus:outline-none";
+            document.getElementById('tab-login').className = "flex-1 py-2 font-bold text-slate-400 border-b-2 border-transparent focus:outline-none";
+            document.getElementById('btn-auth-submit').innerText = "ĐĂNG KÝ MỚI";
+        };
+
+        document.getElementById('btn-auth-submit').onclick = () => {
+            const user = document.getElementById('auth-username').value.trim().toLowerCase();
+            const pass = document.getElementById('auth-password').value.trim();
+            if (!user || user.length < 3) return triggerCustomAlert("Tài khoản >= 3 ký tự!");
+            if (!pass || pass.length < 4) return triggerCustomAlert("Mật khẩu >= 4 ký tự!");
+            currentAuthTab === "register" ? handleRegister(user, pass) : handleLogin(user, pass);
+        };
+
+        async function handleRegister(username, password) {
+            if (!isMultiplayer) return;
+            try {
+                const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', username);
+                const snap = await getDoc(userDocRef);
+                if (snap.exists()) return triggerCustomAlert("Tài khoản đã tồn tại!");
+
+                await setDoc(userDocRef, { username, password, createdAt: serverTimestamp() });
+                triggerCustomAlert("Đăng ký thành công!", "success");
+                document.getElementById('tab-login').click();
+            } catch (err) {
+                triggerCustomAlert("Đăng ký thất bại.");
+            }
+        }
+
+        async function handleLogin(username, password, isAuto = false) {
+            if (!isMultiplayer) return;
+            try {
+                const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', username);
+                const snap = await getDoc(userDocRef);
+                if (!snap.exists()) return isAuto ? null : triggerCustomAlert("Tài khoản không tồn tại!");
+                
+                if (snap.data().password !== password) return isAuto ? null : triggerCustomAlert("Sai mật khẩu!");
+
+                currentAccount = { username };
+                localStorage.setItem('raft_saved_username', username);
+                localStorage.setItem('raft_saved_password', password);
+
+                document.getElementById('auth-panel').classList.add('hidden');
+                document.getElementById('lobby-panel').classList.remove('hidden');
+                document.getElementById('user-display-name').innerText = username.toUpperCase();
+                document.getElementById('user-avatar').innerText = username.substring(0,2).toUpperCase();
+                renderServerListUI();
+            } catch (err) {
+                if (!isAuto) triggerCustomAlert("Lỗi đăng nhập.");
+            }
+        }
+
+        document.getElementById('btn-logout').onclick = () => {
+            currentAccount = null;
+            localStorage.removeItem('raft_saved_username');
+            localStorage.removeItem('raft_saved_password');
+            document.getElementById('lobby-panel').classList.add('hidden');
+            document.getElementById('auth-panel').classList.remove('hidden');
+        };
+
+        function listenToLobbies() {
+            if (!db || !appId) return;
+            onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'servers')), (snapshot) => {
+                const tempServers = {};
+                snapshot.forEach(doc => tempServers[doc.id] = doc.data());
+                allServers = tempServers;
+                if (currentAccount) renderServerListUI();
+            });
+        }
+
+        function renderServerListUI() {
+            const listEl = document.getElementById('server-list');
+            listEl.innerHTML = '';
+            const serversArray = Object.values(allServers);
+            document.getElementById('txt-server-count').innerText = `${serversArray.length} đang hoạt động`;
+
+            if (serversArray.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">Chưa có server nào. Hãy tạo một cái mới!</div>`;
+                return;
+            }
+
+            serversArray.forEach(srv => {
+                const item = document.createElement('div');
+                item.className = "flex justify-between items-center bg-slate-800/85 hover:bg-slate-755 p-2.5 rounded-xl border border-white/5 transition";
+                const lockIcon = srv.password ? '<span class="text-amber-400 ml-1"><i class="fa-solid fa-lock text-xs"></i></span>' : '';
+                item.innerHTML = `
+                    <div class="text-left">
+                        <div class="font-bold text-xs text-amber-200 flex items-center gap-1">🟢 ${srv.name} ${lockIcon}</div>
+                        <div class="text-[9px] text-slate-400">Chủ phòng: ${srv.owner}</div>
+                    </div>
+                    <button class="btn-join-room px-3.5 py-1.5 bg-sky-500 hover:bg-sky-400 text-[10px] font-header rounded-lg text-white">KẾT NỐI</button>
+                `;
+                item.querySelector('.btn-join-room').onclick = () => attemptJoinServer(srv);
+                listEl.appendChild(item);
+            });
+        }
+
+        document.getElementById('btn-open-create-server').onclick = () => document.getElementById('create-server-modal').classList.remove('hidden');
+        document.getElementById('btn-cancel-create').onclick = () => document.getElementById('create-server-modal').classList.add('hidden');
+
+        document.getElementById('btn-submit-create').onclick = async () => {
+            const name = document.getElementById('new-server-name').value.trim();
+            const password = document.getElementById('new-server-password').value.trim();
+            if (!name || name.length < 3) return triggerCustomAlert("Tên Server >= 3 ký tự!");
+            
+            const myServersCount = Object.values(allServers).filter(s => s.owner === currentAccount.username).length;
+            if (myServersCount >= 5) return triggerCustomAlert("Tối đa 5 Server cho mỗi tài khoản!");
+
+            try {
+                const srvDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'servers', name);
+                const srvSnap = await getDoc(srvDocRef);
+                if (srvSnap.exists()) return triggerCustomAlert("Tên Server đã được sử dụng!");
+
+                await setDoc(srvDocRef, { name, password, owner: currentAccount.username, created: serverTimestamp() });
+                document.getElementById('create-server-modal').classList.add('hidden');
+                triggerCustomAlert("Tạo máy chủ thành công!", "success");
+                joinGame(name, password);
+            } catch (err) { triggerCustomAlert("Lỗi khởi tạo Server."); }
+        };
+
+        let tempJoiningServer = null;
+        function attemptJoinServer(srv) {
+            if (srv.password) {
+                tempJoiningServer = srv;
+                document.getElementById('password-server-modal').classList.remove('hidden');
+            } else {
+                joinGame(srv.name, "");
+            }
+        }
+        document.getElementById('btn-cancel-join').onclick = () => document.getElementById('password-server-modal').classList.add('hidden');
+        document.getElementById('btn-submit-join').onclick = () => {
+            const inputPass = document.getElementById('join-server-password').value.trim();
+            if (inputPass === tempJoiningServer.password) {
+                document.getElementById('password-server-modal').classList.add('hidden');
+                joinGame(tempJoiningServer.name, tempJoiningServer.password);
+            } else {
+                triggerCustomAlert("Mật khẩu không chính xác!");
+            }
+        };
+
+        document.getElementById('btn-play-offline').onclick = () => joinGame("Offline", "", true);
+
+        // ==========================================
+        // THUẬT TOÁN SINH THẾ GIỚI & ĐẢO
+        // ==========================================
+        const SECTOR_SIZE = 1500;
+        let generatedIslands = {}; 
+        function seededRandom(x, y) {
+            const sx = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+            return sx - Math.floor(sx);
+        }
+        function getIslandInSector(secX, secY) {
+            const key = `${secX},${secY}`;
+            if (generatedIslands[key]) return generatedIslands[key];
+
+            let hasIsland = (secX === 0 && secY === 0) || seededRandom(secX, secY) > 0.6;
+            if (!hasIsland) return (generatedIslands[key] = null);
+
+            const sv = seededRandom(secX, secY);
+            const islandRadius = 160 + sv * 140; 
+            const centerX = secX * SECTOR_SIZE + SECTOR_SIZE/2 + (sv * 300 - 150);
+            const centerY = secY * SECTOR_SIZE + SECTOR_SIZE/2 + (seededRandom(secY, secX) * 300 - 150);
+
+            const trees = [], boars = [], chests = [];
+            for (let i = 0; i < Math.floor(4 + sv * 5); i++) {
+                const angle = seededRandom(centerX, i) * Math.PI * 2;
+                const dist = seededRandom(i, centerY) * (islandRadius - 70);
+                trees.push({ x: centerX + Math.cos(angle)*dist, y: centerY + Math.sin(angle)*dist, wood: 4, hasCoconut: seededRandom(centerX+i, centerY)>0.4, scale: 0.8+sv*0.4 });
+            }
+            for (let i = 0; i < Math.floor(1 + sv * 3); i++) {
+                const angle = seededRandom(centerY, i) * Math.PI * 2;
+                const dist = seededRandom(i, centerX) * (islandRadius - 70);
+                boars.push({ x: centerX + Math.cos(angle)*dist, y: centerY + Math.sin(angle)*dist, targetX: centerX, targetY: centerY, lastDirChange: 0, hp: 50, maxHp: 50, speed: 1.2 });
+            }
+            if (seededRandom(centerX + 99, centerY - 99) < 0.3) {
+                const angle = seededRandom(centerX, centerY) * Math.PI * 2;
+                const dist = seededRandom(centerY, centerX) * (islandRadius - 60);
+                chests.push({ x: centerX + Math.cos(angle)*dist, y: centerY + Math.sin(angle)*dist, opened: false });
+            }
+
+            return (generatedIslands[key] = { centerX, centerY, radius: islandRadius, trees, boars, chests, grassColor: sv>0.8 ? '#15803d' : '#16a34a' });
+        }
+
+        // ==========================================
+        // ĐỐI TƯỢNG NGƯỜI CHƠI & ĐỒNG HÀNH
+        // ==========================================
+        const player = {
+            id: crypto.randomUUID(), name: "Player", color: chosenColor,
+            x: 100, y: 100, angle: 0, hp: 100, maxHp: 100, hunger: 10, maxHunger: 10, thirst: 10, maxThirst: 10,
+            inventory: [ {type:'wood',count:20}, {type:'paddle',count:1}, {type:'build_tool',count:1} ],
+            inventorySlots: 6, activeSlot: 2,
+            raft: { id: crypto.randomUUID(), x: 80, y: 80, tiles: [{rx:-1,ry:-1},{rx:0,ry:-1},{rx:-1,ry:0},{rx:0,ry:0}] },
+            onRaft: true, lastActionTime: 0, isActionActive: false, stats: { startTime: Date.now(), boarsKilled: 0, chestsOpened: 0 }
+        };
+
+        let geminiBot = {
+            id: 'gemini-companion', name: '🤖 Gemini (AI)', color: '#a855f7',
+            x: 130, y: 130, angle: 0, hp: 100, maxHp: 100, onRaft: true, activeSlot: 0, isActionActive: false,
+            inventory: [{type:'knife',count:1}], inventorySlots: 6, lastChatTime: Date.now(), lastActionTime: 0
+        };
+
+        let shark = { x: -500, y: -500, targetX: 0, targetY: 0, state: 'wander', stalkTimer: 0, hp: 120, speed: 1.8 };
+        let worldTime = 0, DAY_DURATION = 18000, NIGHT_DURATION = 6000, currentDayNum = 1;
+        let localCampfires = [];
+        let isCraftingOpen = false;
+        let keys = {}, isMobile = false, joystickActive = false, joystickStart = {x:0,y:0}, joystickCurrent = {x:0,y:0}, targetAngle = 0, isMouseDown = false;
+        let lobbyActive = true, lastTime = Date.now();
+
+        // Thêm hệ thống Nightmare (Quái vật bóng đêm)
+        let nightmares = [];
+
+        // Thêm tính năng giường ngủ
+        let hasBed = false; 
+
+        // ==========================================
+        // CƠ CHẾ KHO ĐỒ & STACK SIZE 32
+        // ==========================================
+        function modifyInventory(type, amount) {
+            if (amount > 0) {
+                let left = amount;
+                for (let item of player.inventory) {
+                    if (item.type === type && item.count < 32) {
+                        const add = Math.min(32 - item.count, left);
+                        item.count += add; left -= add;
+                        if (left <= 0) break;
+                    }
+                }
+                while (left > 0 && player.inventory.length < player.inventorySlots) {
+                    const add = Math.min(32, left);
+                    player.inventory.push({ type, count: add });
+                    left -= add;
+                }
+                if (left > 0) showNotification("🎒 Hành trang đã đầy!");
+            } else {
+                let left = Math.abs(amount);
+                for (let i = player.inventory.length - 1; i >= 0; i--) {
+                    if (player.inventory[i].type === type) {
+                        if (player.inventory[i].count >= left) {
+                            player.inventory[i].count -= left; left = 0;
+                        } else {
+                            left -= player.inventory[i].count; player.inventory[i].count = 0;
+                        }
+                        if (player.inventory[i].count === 0 && !['knife','spear','gun','build_tool','paddle','bed_item'].includes(type)) {
+                            player.inventory.splice(i, 1);
+                        }
+                        if (left <= 0) break;
+                    }
+                }
+            }
+            renderCrafting(); renderHotbar();
+        }
+
+        function getInventoryCount(type) {
+            return player.inventory.reduce((sum, item) => item.type === type ? sum + item.count : sum, 0);
+        }
+
+        const ITEM_METADATA = {
+            'wood': { icon:'🪵', label:'Gỗ' }, 'paddle': { icon:'🚣', label:'Mái Chèo' }, 'build_tool': { icon:'🔨', label:'Búa Xây Bè' },
+            'meat_raw': { icon:'🥩', label:'Thịt Sống' }, 'meat_cooked': { icon:'🍖', label:'Thịt Chín' },
+            'knife': { icon:'🔪', label:'Dao Găm' }, 'spear': { icon:'🦯', label:'Giáo Gỗ' }, 'gun': { icon:'🔫', label:'Súng' },
+            'coconut': { icon:'🥥', label:'Dừa' }, 'water_bottle': { icon:'🍼', label:'Nước Ngọt' },
+            'bandage': { icon:'🩹', label:'Băng Gạc' }, 'iron_ore': { icon:'⚙️', label:'Quặng Sắt' }, 'apple': { icon:'🍎', label:'Táo' },
+            'bed_item': { icon:'🛏️', label:'Giường Ngủ' }
+        };
+
+        function renderHotbar() {
+            const bar = document.getElementById('hotbar');
+            bar.innerHTML = '';
+            for (let i = 0; i < player.inventorySlots; i++) {
+                const item = player.inventory[i];
+                const div = document.createElement('div');
+                div.className = `w-12 h-12 rounded-xl flex items-center justify-center relative cursor-pointer border-2 transition ${player.activeSlot===i ? 'border-amber-400 bg-slate-800 scale-110' : 'border-slate-800 bg-slate-950/60'}`;
+                div.onclick = () => { player.activeSlot = i; renderHotbar(); };
+                if (item && item.count > 0) {
+                    div.innerHTML = `<span class="text-xl">${ITEM_METADATA[item.type].icon}</span><span class="absolute bottom-0.5 right-1 text-[9px] font-bold text-white bg-slate-900/80 px-1 rounded-md">${item.count}</span>`;
+                }
+                bar.appendChild(div);
+            }
+        }
+
+        const CRAFT_RECIPES = [
+            { id: 'build_tool', name: 'Búa Xây (Tool Bè)', cost: 3, icon: '🔨' }, { id: 'paddle', name: 'Mái Chèo', cost: 3, icon: '🚣' },
+            { id: 'spear', name: 'Giáo Gỗ', cost: 5, icon: '🦯' }, { id: 'campfire', name: 'Bếp Lửa', cost: 6, icon: '🔥' },
+            { id: 'knife', name: 'Dao Găm', cost: 8, icon: '🔪' }, { id: 'bandage', name: 'Băng Gạc', cost: 2, icon: '🩹' },
+            { id: 'bed_item', name: 'Giường Ngủ', cost: 10, icon: '🛏️' },
+            { id: 'cooked_meat', name: 'Nướng Thịt', cost: 1, reqMeat: true, icon: '🍖' }
+        ];
+
+        function renderCrafting() {
+            const list = document.getElementById('crafting-list');
+            list.innerHTML = '';
+            document.getElementById('modal-wood-count').innerText = `🪵 Gỗ: ${getInventoryCount('wood')}`;
+            CRAFT_RECIPES.forEach(r => {
+                let canCraft = getInventoryCount('wood') >= r.cost;
+                if (r.reqMeat && getInventoryCount('meat_raw') < 1) canCraft = false;
+                if (r.id === 'cooked_meat' && !localCampfires.some(f => Math.hypot(player.x-f.x, player.y-f.y) < 120)) canCraft = false;
+                
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-3 rounded-xl border flex items-center gap-3 transition ${canCraft ? 'bg-slate-800 hover:bg-slate-700 border-amber-400' : 'bg-slate-950/40 border-slate-800 opacity-60'}`;
+                btn.innerHTML = `<div class="text-3xl bg-slate-700/50 p-2 rounded-lg">${r.icon}</div><div><div class="font-bold text-amber-200">${r.name}</div><div class="text-xs ${canCraft?'text-green-400':'text-red-400'}">Phí: ${r.cost||0} Gỗ</div></div>`;
+                btn.onclick = () => {
+                    if (canCraft) {
+                        if (r.cost) modifyInventory('wood', -r.cost);
+                        if (r.reqMeat) modifyInventory('meat_raw', -1);
+                        if (r.id === 'campfire') { 
+                            localCampfires.push({x:player.x, y:player.y}); 
+                            createExplosion(player.x,player.y,'#ea580c',15); 
+                            showNotification("🔥 Đã đặt 1 Bếp Lửa tỏa sáng!");
+                        } else if (r.id === 'bed_item') {
+                            hasBed = true;
+                            modifyInventory('bed_item', 1);
+                            showNotification("🛏️ Bạn đã có Giường để ngủ khi đêm xuống!");
+                        } else {
+                            modifyInventory(r.id, 1);
+                        }
+                        sfx.playSfx('craft'); renderCrafting(); renderHotbar(); syncMyData();
+                    }
+                };
+                list.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // TƯƠNG TÁC XÂY BÈ VÀ VẬT LÝ VA CHẠM
+        // ==========================================
+        function getGhostTiles() {
+            const ghost = [];
+            player.raft.tiles.forEach(t => {
+                [{rx:1,ry:0},{rx:-1,ry:0},{rx:0,ry:1},{rx:0,ry:-1}].forEach(o => {
+                    const gx = t.rx + o.rx, gy = t.ry + o.ry;
+                    if (!player.raft.tiles.some(pt => pt.rx===gx && pt.ry===gy) && !ghost.some(g => g.rx===gx && g.ry===gy)) ghost.push({rx:gx, ry:gy});
+                });
+            });
+            return ghost;
+        }
+
+        function checkRaftCollisionWithIslands(nextX, nextY) {
+            const secX = Math.floor(player.x/SECTOR_SIZE), secY = Math.floor(player.y/SECTOR_SIZE);
+            for (let dx=-1; dx<=1; dx++) {
+                for (let dy=-1; dy<=1; dy++) {
+                    const island = getIslandInSector(secX+dx, secY+dy);
+                    if (island && player.raft.tiles.some(t => Math.hypot((nextX + t.rx*tileSize + tileSize/2) - island.centerX, (nextY + t.ry*tileSize + tileSize/2) - island.centerY) < island.radius + 15)) return true;
+                }
+            }
+            return false;
+        }
+
+        // ==========================================
+        // CHÈO BÈ, PHÍM TẮT & SỰ KIỆN CHUỘT
+        // ==========================================
+        window.addEventListener('keydown', e => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key >= '1' && e.key <= '9') { const idx = parseInt(e.key)-1; if (idx < player.inventorySlots) { player.activeSlot = idx; renderHotbar(); } }
+            if (e.key.toLowerCase() === 'e') tryOpenChest();
+            if (e.key.toLowerCase() === 'c' && !lobbyActive) toggleCraftingModal();
+        });
+        window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+        document.getElementById('btn-toggle-craft').onclick = document.getElementById('btn-close-craft').onclick = toggleCraftingModal;
+        function toggleCraftingModal() { isCraftingOpen = !isCraftingOpen; document.getElementById('crafting-modal').classList.toggle('hidden'); if(isCraftingOpen) renderCrafting(); }
+
+        window.addEventListener('mousedown', e => {
+            if (lobbyActive || e.target.closest('button, input, #hotbar, #crafting-modal')) return;
+            isMouseDown = true;
+            const item = player.inventory[player.activeSlot];
+            if (item && item.type === 'build_tool') {
+                const worldX = e.clientX - canvas.width/2 + player.x, worldY = e.clientY - canvas.height/2 + player.y;
+                const relX = worldX - player.raft.x, relY = worldY - player.raft.y;
+                const hit = getGhostTiles().find(g => relX >= g.rx*tileSize && relX <= (g.rx+1)*tileSize && relY >= g.ry*tileSize && relY <= (g.ry+1)*tileSize);
+                if (hit) {
+                    if (getInventoryCount('wood') < 4) return showNotification("🪵 Không đủ gỗ để đặt ván bè.");
+                    modifyInventory('wood', -4); player.raft.tiles.push(hit);
+                    sfx.playSfx('craft'); createExplosion(player.raft.x + hit.rx*40+20, player.raft.y + hit.ry*40+20, '#d97706', 15);
+                    syncMyData(); return;
+                }
+            }
+            triggerAction();
+        });
+
+        function triggerAction() {
+            if (player.hp <= 0 || Date.now() - player.lastActionTime < 350) return;
+            player.lastActionTime = Date.now();
+            const item = player.inventory[player.activeSlot];
+            if (!item) return;
+
+            // Xử lý ăn uống hồi phục
+            if (['meat_raw','meat_cooked','coconut','water_bottle','bandage','apple'].includes(item.type)) {
+                sfx.playSfx('eat');
+                if (item.type==='meat_raw') { player.hunger = Math.min(10, player.hunger+2); }
+                else if (item.type==='meat_cooked') { player.hunger = Math.min(10, player.hunger+6); player.hp = Math.min(100, player.hp+15); }
+                else if (item.type==='coconut') { player.thirst = Math.min(10, player.thirst+3); }
+                else if (item.type==='water_bottle') { player.thirst = Math.min(10, player.thirst+6); }
+                else if (item.type==='bandage') { player.hp = Math.min(100, player.hp+40); }
+                else if (item.type==='apple') { player.hunger = Math.min(10, player.hunger+3); player.hp = Math.min(100, player.hp+10); }
+                modifyInventory(item.type, -1); createExplosion(player.x, player.y, '#38bdf8', 10); updateUIBars(); return;
+            }
+
+            player.isActionActive = true; setTimeout(()=>player.isActionActive=false, 200);
+            const reach = item.type==='spear' ? 85 : 55;
+            const tx = player.x + Math.cos(player.angle)*reach, ty = player.y + Math.sin(player.angle)*reach;
+
+            if (item.type==='gun') { sfx.playSfx('shoot'); shootBullet(player.x, player.y, player.angle); return; }
+
+            sfx.playSfx('hit');
+            const secX = Math.floor(player.x/SECTOR_SIZE), secY = Math.floor(player.y/SECTOR_SIZE);
+            for (let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++) {
+                const island = getIslandInSector(secX+dx, secY+dy); if(!island) continue;
+                island.trees.forEach(t => {
+                    if (Math.hypot(t.x-tx, t.y-ty) < 55 && t.wood > 0) {
+                        t.wood--; modifyInventory('wood',1); createExplosion(t.x, t.y, '#78350f', 10);
+                        if(t.hasCoconut && Math.random()<0.5) { modifyInventory('coconut',1); t.hasCoconut=false; showNotification("🥥 Nhặt được Dừa tươi dã ngoại!"); }
+                    }
+                });
+                island.boars.forEach(b => {
+                    if (Math.hypot(b.x-tx, b.y-ty) < 60 && b.hp > 0) {
+                        b.hp -= (item.type==='knife'?25 : item.type==='spear'?20:10); createExplosion(b.x,b.y,'#f43f5e',12);
+                        if(b.hp<=0) { player.stats.boarsKilled++; modifyInventory('meat_raw', Math.floor(1+Math.random()*2)); showNotification("🥩 Săn lợn rừng thành công!"); }
+                    }
+                });
+            }
+            if (Math.hypot(shark.x-tx, shark.y-ty) < 65 && shark.hp > 0) {
+                shark.hp -= (item.type==='knife'?30 : item.type==='spear'?25:12); createExplosion(shark.x,shark.y,'#ef4444',15); shark.state='wander'; shark.stalkTimer=0;
+            }
+
+            // Tấn công quái vật đêm Nightmare
+            nightmares.forEach((nm, idx) => {
+                if (Math.hypot(nm.x-tx, nm.y-ty) < 50) {
+                    nm.hp -= (item.type==='knife'?35 : item.type==='spear'?25:15);
+                    createExplosion(nm.x, nm.y, '#c084fc', 10);
+                    if (nm.hp <= 0) {
+                        nightmares.splice(idx, 1);
+                        modifyInventory('apple', 1); // Rớt táo
+                        showNotification("👾 Bạn đã xua đuổi thành công 1 Bóng Ma Bóng Đêm!");
+                    }
+                }
+            });
+        }
+
+        function shootBullet(sx, sy, ang) {
+            for(let d=0, bx=sx, by=sy; d<400; d+=20) {
+                bx+=Math.cos(ang)*20; by+=Math.sin(ang)*20;
+                if(Math.random()<0.3) createExplosion(bx,by,'#fef08a',1);
+                const island = getIslandInSector(Math.floor(bx/SECTOR_SIZE), Math.floor(by/SECTOR_SIZE));
+                if(island) {
+                    let hit = island.boars.find(b => b.hp>0 && Math.hypot(b.x-bx, b.y-by)<30);
+                    if(hit) { hit.hp-=35; createExplosion(hit.x,hit.y,'#f43f5e',15); if(hit.hp<=0)modifyInventory('meat_raw',2); return; }
+                }
+                if(Math.hypot(shark.x-bx, shark.y-by)<35) { shark.hp-=40; createExplosion(shark.x,shark.y,'#ef4444',20); shark.state='wander'; return; }
+            }
+        }
+
+        function tryOpenChest() {
+            for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++) {
+                const island = getIslandInSector(Math.floor(player.x/SECTOR_SIZE)+dx, Math.floor(player.y/SECTOR_SIZE)+dy);
+                if(!island) continue;
+                island.chests.forEach(c => {
+                    if(Math.hypot(c.x-player.x, c.y-player.y)<60 && !c.opened) {
+                        c.opened = true; sfx.playSfx('chest');
+                        const r = Math.random();
+                        if(r<0.2) { modifyInventory('gun',1); modifyInventory('wood',5); showNotification("🔫 Nhặt được Súng và Gỗ dăm!"); }
+                        else if(r<0.4) { modifyInventory('knife',1); modifyInventory('iron_ore',2); showNotification("🔪 Nhặt được Dao găm và Quặng sắt ròng!"); }
+                        else if(r<0.6) { player.inventorySlots=10; modifyInventory('apple',3); showNotification("🧳 Bạn nhặt được Ba Lô dã ngoại xịn!"); }
+                        else { modifyInventory('bandage',2); modifyInventory('water_bottle',1); showNotification("🩹 Nhặt được Băng Gạc sạch và Chai nước!"); }
+                        createExplosion(c.x, c.y, '#f59e0b', 20); renderHotbar();
+                    }
+                });
+            }
+        }
+
+        // Cơ chế ngủ qua đêm bằng giường ngủ
+        document.getElementById('btn-sleep').onclick = () => {
+            if (worldTime >= DAY_DURATION) {
+                worldTime = 0; // Trở lại sáng
+                currentDayNum++;
+                player.hp = Math.min(100, player.hp + 25); // Ngủ hồi máu
+                nightmares = []; // Xóa hết quái đêm
+                updateUIBars();
+                showNotification(`🌞 Chào buổi sáng Ngày thứ ${currentDayNum}! Sức khỏe của bạn đã phục hồi.`);
+                sfx.playSfx('eat');
+            }
+        };
+
+        // ==========================================
+        // VÒNG LẶP CHƠI GAME CHÍNH (GAME LOOP)
+        // ==========================================
+        function gameLoop() {
+            if (lobbyActive) return requestAnimationFrame(gameLoop);
+            const dt = (Date.now() - lastTime) / 1000; lastTime = Date.now();
+            
+            worldTime = (worldTime + 4) % (DAY_DURATION + NIGHT_DURATION); 
+            const isNight = worldTime >= DAY_DURATION;
+            ctx.fillStyle = isNight ? '#0b0f19' : '#0284c7'; ctx.fillRect(0,0,canvas.width,canvas.height);
+            document.getElementById('txt-daytime').innerText = isNight ? `🌙 Ban Đêm - Đêm ${currentDayNum}` : `🌞 Ban Ngày - Ngày ${currentDayNum}`;
+
+            // Ẩn/Hiện nút ngủ qua đêm khi đứng trên bè có Giường
+            if (isNight && hasBed && player.onRaft) {
+                document.getElementById('btn-sleep').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-sleep').classList.add('hidden');
+            }
+
+            // Sinh quái vật Nightmare vào đêm tối sâu thẳm
+            if (isNight && nightmares.length < currentDayNum && Math.random() < 0.005) {
+                const ang = Math.random() * Math.PI * 2;
+                nightmares.push({
+                    x: player.x + Math.cos(ang) * 400,
+                    y: player.y + Math.sin(ang) * 400,
+                    hp: 30 + currentDayNum * 5,
+                    speed: 1.0 + Math.random() * 0.5
+                });
+                showNotification("👾 Có tiếng gió rít dữ dội! Quái Vật Bóng Đêm đã xuất hiện!");
+            }
+
+            // Quái đêm tự động tan biến khi trời sáng
+            if (!isNight && nightmares.length > 0) {
+                nightmares = [];
+            }
+
+            let mx=0, my=0;
+            if (keys['w']) my=-1; if(keys['s']) my=1; if(keys['a']) mx=-1; if(keys['d']) mx=1;
+            if (mx!==0 && my!==0) { mx /= 1.414; my /= 1.414; }
+
+            const rxOn = player.x - player.raft.x, ryOn = player.y - player.raft.y;
+            player.onRaft = player.raft.tiles.some(t => rxOn >= t.rx*tileSize && rxOn <= (t.rx+1)*tileSize && ryOn >= t.ry*tileSize && ryOn <= (t.ry+1)*tileSize);
+            
+            let isLand = false;
+            for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++) {
+                const island = getIslandInSector(Math.floor(player.x/SECTOR_SIZE)+dx, Math.floor(player.y/SECTOR_SIZE)+dy);
+                if (island && Math.hypot(player.x-island.centerX, player.y-island.centerY) < island.radius) isLand = true;
+            }
+
+            const isPaddle = player.inventory[player.activeSlot]?.type === 'paddle';
+            if (player.hp > 0 && (mx!==0 || my!==0)) {
+                if (player.onRaft && isPaddle && !isLand) {
+                    if (!checkRaftCollisionWithIslands(player.raft.x + mx*2.4, player.raft.y + my*2.4)) {
+                        player.raft.x+=mx*2.4; player.raft.y+=my*2.4; player.x+=mx*2.4; player.y+=my*2.4;
+                    }
+                } else {
+                    player.x += mx * (player.onRaft?2.4:1.3); player.y += my * (player.onRaft?2.4:1.3);
+                }
+            }
+            player.angle = targetAngle;
+
+            // Di chuyển quái vật đêm Nightmare về phía người chơi
+            nightmares.forEach((nm, idx) => {
+                const angToPlayer = Math.atan2(player.y - nm.y, player.x - nm.x);
+                nm.x += Math.cos(angToPlayer) * nm.speed;
+                nm.y += Math.sin(angToPlayer) * nm.speed;
+
+                // Tấn công người chơi gây mất máu lớn
+                if (Math.hypot(player.x - nm.x, player.y - nm.y) < 25) {
+                    player.hp = Math.max(0, player.hp - 15);
+                    createExplosion(player.x, player.y, '#dc2626', 15);
+                    sfx.playSfx('damage');
+                    showNotification("👾 Bạn bị Quái Vật Bóng Đêm cắn xé!");
+                    updateUIBars();
+                    nightmares.splice(idx, 1); // Biến mất sau khi cắn
+                }
+            });
+
+            if (geminiBot.hp > 0) {
+                if (Math.hypot(player.x-geminiBot.x, player.y-geminiBot.y) > 75) {
+                    geminiBot.angle = Math.atan2(player.y-geminiBot.y, player.x-geminiBot.x);
+                    geminiBot.x += Math.cos(geminiBot.angle)*2.1; geminiBot.y += Math.sin(geminiBot.angle)*2.1;
+                }
+                if (Math.hypot(shark.x-geminiBot.x, shark.y-geminiBot.y)<80 && Date.now()-geminiBot.lastActionTime>1000) {
+                    shark.hp -= 15; createExplosion(shark.x, shark.y, '#ef4444', 10); geminiBot.lastActionTime = Date.now(); sfx.playSfx('hit');
+                }
+            }
+
+            if (!player.onRaft && !isLand) shark.state = 'stalk';
+            if (Math.random()<0.0006) { player.hunger=Math.max(0,player.hunger-1); if(player.hunger===0)player.hp-=10; updateUIBars(); }
+            if (Math.random()<0.0008) { player.thirst=Math.max(0,player.thirst-1); if(player.thirst===0)player.hp-=12; updateUIBars(); }
+            if (player.hp<=0) handlePlayerDeath("Kiệt sức trước bão biển hoặc bị quái vật tấn công.");
+
+            // ==========================================
+            // QUY TRÌNH RENDERING ĐỒ HỌA
+            // ==========================================
+            drawSailingWaves(player.x, player.y);
+            
+            // Vẽ hòn đảo hoang hoành tráng
+            for(let dx=-2;dx<=2;dx++) for(let dy=-2;dy<=2;dy++) {
+                const island = getIslandInSector(Math.floor(player.x/SECTOR_SIZE)+dx, Math.floor(player.y/SECTOR_SIZE)+dy);
+                if(!island) continue;
+                ctx.fillStyle='#fef08a'; ctx.beginPath(); ctx.arc(island.centerX-player.x+canvas.width/2, island.centerY-player.y+canvas.height/2, island.radius, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle=island.grassColor; ctx.beginPath(); ctx.arc(island.centerX-player.x+canvas.width/2, island.centerY-player.y+canvas.height/2, island.radius-30, 0, Math.PI*2); ctx.fill();
+                
+                island.trees.forEach(t => { ctx.fillStyle='#15803d'; ctx.beginPath(); ctx.arc(t.x-player.x+canvas.width/2, t.y-player.y+canvas.height/2, 25, 0, Math.PI*2); ctx.fill(); });
+                island.boars.forEach(b => { if(b.hp>0) { ctx.fillStyle='#7c2d12'; ctx.beginPath(); ctx.arc(b.x-player.x+canvas.width/2, b.y-player.y+canvas.height/2, 16, 0, Math.PI*2); ctx.fill(); }});
+                island.chests.forEach(c => { ctx.fillStyle='#ca8a04'; ctx.fillRect(c.x-player.x+canvas.width/2-10, c.y-player.y+canvas.height/2-10, 20, 20); });
+            }
+
+            localCampfires.forEach(f => { ctx.fillStyle='#f97316'; ctx.beginPath(); ctx.arc(f.x-player.x+canvas.width/2, f.y-player.y+canvas.height/2, 10, 0, Math.PI*2); ctx.fill(); });
+
+            // Vẽ cấu trúc chiếc Bè
+            const drawRaft = (r) => {
+                r.tiles.forEach(t => { 
+                    ctx.fillStyle='#b45309'; ctx.fillRect(r.x + t.rx*tileSize - player.x + canvas.width/2, r.y + t.ry*tileSize - player.y + canvas.height/2, tileSize, tileSize); 
+                    ctx.strokeStyle='#78350f'; ctx.strokeRect(r.x + t.rx*tileSize - player.x + canvas.width/2, r.y + t.ry*tileSize - player.y + canvas.height/2, tileSize, tileSize); 
+                });
+            };
+            drawRaft(player.raft);
+
+            // Gợi ý xây dựng Ghost Tiles khi cầm Búa
+            if (player.inventory[player.activeSlot]?.type === 'build_tool') {
+                getGhostTiles().forEach(g => {
+                    ctx.strokeStyle='rgba(245,158,11,0.8)'; ctx.setLineDash([4,4]); ctx.strokeRect(player.raft.x+g.rx*tileSize-player.x+canvas.width/2, player.raft.y+g.ry*tileSize-player.y+canvas.height/2, tileSize, tileSize); ctx.setLineDash([]);
+                });
+            }
+
+            // Vẽ Cá Mập (Cá sấu tránh bờ cát)
+            if (shark.hp>0) {
+                if (shark.state==='wander') { if(Math.random()<0.01){shark.targetX=player.x+(Math.random()-0.5)*1000; shark.targetY=player.y+(Math.random()-0.5)*1000;} }
+                else if (shark.state==='stalk') { shark.targetX=player.x+Math.sin(Date.now()*0.002)*120; shark.targetY=player.y+Math.cos(Date.now()*0.002)*120; if(++shark.stalkTimer>300) shark.state='attack'; }
+                else if (shark.state==='attack') { shark.targetX=player.x; shark.targetY=player.y; if(Math.hypot(player.x-shark.x, player.y-shark.y)<25) { player.hp-=20; shark.state='wander'; sfx.playSfx('damage'); } }
+                const sx=shark.targetX-shark.x, sy=shark.targetY-shark.y, sd=Math.hypot(sx,sy);
+                if(sd>5) { shark.x+=(sx/sd)*(shark.state==='attack'?3:1.5); shark.y+=(sy/sd)*(shark.state==='attack'?3:1.5); }
+                
+                const sIsland = getIslandInSector(Math.floor(shark.x/SECTOR_SIZE), Math.floor(shark.y/SECTOR_SIZE));
+                if (sIsland && Math.hypot(shark.x-sIsland.centerX, shark.y-sIsland.centerY) < sIsland.radius) { shark.state='wander'; shark.x-=sx/sd*5; shark.y-=sy/sd*5; }
+                
+                ctx.fillStyle='#334155'; ctx.beginPath(); ctx.arc(shark.x-player.x+canvas.width/2, shark.y-player.y+canvas.height/2, 18, 0, Math.PI*2); ctx.fill();
+            }
+
+            // Vẽ quái vật Nightmare màu tím đáng sợ
+            nightmares.forEach(nm => {
+                ctx.fillStyle = '#6b21a8'; ctx.beginPath(); ctx.arc(nm.x-player.x+canvas.width/2, nm.y-player.y+canvas.height/2, 14, 0, Math.PI*2); ctx.fill();
+                // Vẽ hai mắt đỏ ngầu quỷ dị
+                ctx.fillStyle = '#ef4444'; 
+                ctx.beginPath(); ctx.arc(nm.x-player.x+canvas.width/2-4, nm.y-player.y+canvas.height/2-3, 2, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(nm.x-player.x+canvas.width/2+4, nm.y-player.y+canvas.height/2-3, 2, 0, Math.PI*2); ctx.fill();
+            });
+
+            const drawP = (p) => { ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x-player.x+canvas.width/2, p.y-player.y+canvas.height/2, 16, 0, Math.PI*2); ctx.fill(); };
+            if(geminiBot.hp>0) drawP(geminiBot);
+            if(player.hp>0) drawP(player);
+
+            // MÀN CHE ĐÊM TỐI & QUẦNG SÁNG ÁNH LỬA gradient (DYNAMIC LIGHTING)
+            if (isNight) {
+                ctx.save();
+                // Tạo một canvas tạm bao phủ màn hình đen sẫm
+                const maskCanvas = document.createElement('canvas');
+                maskCanvas.width = canvas.width;
+                maskCanvas.height = canvas.height;
+                const mctx = maskCanvas.getContext('2d');
+                mctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; // Bóng tối ban đêm
+                mctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Chuyển sang chế độ đục lỗ ánh sáng tẩy mờ bóng tối
+                mctx.globalCompositeOperation = 'destination-out';
+
+                // 1. Ánh sáng từ bản thân người chơi
+                const px = canvas.width/2, py = canvas.height/2;
+                const playerRad = mctx.createRadialGradient(px, py, 10, px, py, 110);
+                playerRad.addColorStop(0, 'rgba(0,0,0,1)');
+                playerRad.addColorStop(1, 'rgba(0,0,0,0)');
+                mctx.fillStyle = playerRad;
+                mctx.beginPath(); mctx.arc(px, py, 110, 0, Math.PI*2); mctx.fill();
+
+                // 2. Ánh sáng từ các bếp lửa dã chiến đặt trên biển/đất
+                localCampfires.forEach(f => {
+                    const fx = f.x - player.x + canvas.width/2;
+                    const fy = f.y - player.y + canvas.height/2;
+                    const fireRad = mctx.createRadialGradient(fx, fy, 20, fx, fy, 180);
+                    fireRad.addColorStop(0, 'rgba(0,0,0,1)');
+                    fireRad.addColorStop(1, 'rgba(0,0,0,0)');
+                    mctx.fillStyle = fireRad;
+                    mctx.beginPath(); mctx.arc(fx, fy, 180, 0, Math.PI*2); mctx.fill();
+                });
+
+                // Vẽ tấm màn che đêm tối lên màn hình chính
+                ctx.drawImage(maskCanvas, 0, 0);
+                ctx.restore();
+            }
+
+            updateAndDrawParticles(player.x, player.y);
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateUIBars() {
+            document.getElementById('txt-hp').innerText=`${player.hp}/100`; document.getElementById('bar-hp').style.width=`${player.hp}%`;
+            document.getElementById('txt-hunger').innerText=`${player.hunger}/10`; document.getElementById('bar-hunger').style.width=`${player.hunger*10}%`;
+            document.getElementById('txt-thirst').innerText=`${player.thirst}/10`; document.getElementById('bar-thirst').style.width=`${player.thirst*10}%`;
+        }
+
+        function showNotification(msg) {
+            const m = document.getElementById('chat-messages'); const d = document.createElement('div');
+            d.className="text-amber-300 font-bold text-[11px]"; d.innerText=`💡 ${msg}`; m.appendChild(d); m.scrollTop=m.scrollHeight;
+        }
+
+        function handlePlayerDeath(r) { document.getElementById('death-reason').innerText=r; document.getElementById('gameover-screen').classList.remove('hidden'); }
+        document.getElementById('btn-respawn').onclick = () => location.reload();
+
+        async function joinGame(serverId, serverPassword, isOffline = false) {
+            activeServerId = serverId;
+            player.name = currentAccount ? currentAccount.username : "Thám Hiểm";
+            player.color = chosenColor;
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+            document.getElementById('ui-username').innerText = player.name;
+            
+            if (isOffline) {
+                const s = localStorage.getItem('raft_save');
+                if(s) { 
+                    const p=JSON.parse(s); 
+                    player.x=p.x; player.y=p.y; 
+                    player.inventory=p.inv; player.raft=p.raft; 
+                    currentDayNum = p.day || 1;
+                    hasBed = p.hasBed || false;
+                }
+            } else {
+                listenToPlayers();
+            }
+            lobbyActive = false; lastTime = Date.now();
+            renderHotbar(); updateUIBars(); gameLoop();
+        }
+
+        document.getElementById('btn-save-exit').onclick = () => {
+            if(!isMultiplayer) localStorage.setItem('raft_save', JSON.stringify({x:player.x,y:player.y,inv:player.inventory,raft:player.raft,day:currentDayNum,hasBed}));
+            location.reload();
+        };
+
+        function syncMyData() {} function listenToPlayers() {}
+        tryInitFirebase();
+    </script>
+</body>
+</html>
